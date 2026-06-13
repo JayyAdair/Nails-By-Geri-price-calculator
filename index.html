@@ -1,0 +1,415 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Nails by Geri - Price Calculator</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            padding: 20px;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+        }
+
+        .container {
+            background: white;
+            border-radius: 15px;
+            box-shadow: 0 20px 60px rgba(0, 0, 0, 0.3);
+            max-width: 900px;
+            width: 100%;
+            padding: 40px;
+        }
+
+        h1 {
+            color: #333;
+            text-align: center;
+            margin-bottom: 10px;
+            font-size: 2.5em;
+        }
+
+        .subtitle {
+            text-align: center;
+            color: #666;
+            margin-bottom: 40px;
+            font-size: 1.1em;
+        }
+
+        .content {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 40px;
+        }
+
+        @media (max-width: 768px) {
+            .content {
+                grid-template-columns: 1fr;
+            }
+        }
+
+        .section {
+            padding: 20px;
+            background: #f8f9fa;
+            border-radius: 10px;
+        }
+
+        .section h2 {
+            color: #667eea;
+            margin-bottom: 20px;
+            font-size: 1.3em;
+            border-bottom: 2px solid #667eea;
+            padding-bottom: 10px;
+        }
+
+        .service-item {
+            display: flex;
+            align-items: center;
+            padding: 15px;
+            background: white;
+            margin-bottom: 10px;
+            border-radius: 8px;
+            border: 2px solid #e0e0e0;
+            transition: all 0.3s ease;
+            cursor: pointer;
+        }
+
+        .service-item:hover {
+            border-color: #667eea;
+            background: #f0f4ff;
+        }
+
+        .service-item input[type="checkbox"] {
+            width: 20px;
+            height: 20px;
+            margin-right: 15px;
+            cursor: pointer;
+            accent-color: #667eea;
+        }
+
+        .service-content {
+            flex: 1;
+        }
+
+        .service-name {
+            display: block;
+            font-weight: 600;
+            color: #333;
+            margin-bottom: 5px;
+        }
+
+        .service-price {
+            display: block;
+            color: #667eea;
+            font-weight: bold;
+            font-size: 1.2em;
+        }
+
+        .discount-section {
+            background: white;
+            padding: 20px;
+            border-radius: 8px;
+            margin-top: 20px;
+        }
+
+        .discount-type {
+            margin-bottom: 15px;
+        }
+
+        .discount-type label {
+            display: flex;
+            align-items: center;
+            margin-bottom: 10px;
+            cursor: pointer;
+            font-weight: 500;
+            color: #333;
+        }
+
+        .discount-type input[type="radio"] {
+            margin-right: 10px;
+            width: 18px;
+            height: 18px;
+            cursor: pointer;
+            accent-color: #667eea;
+        }
+
+        .discount-input-group {
+            display: flex;
+            gap: 10px;
+            margin-top: 10px;
+        }
+
+        .discount-input-group input {
+            flex: 1;
+            padding: 10px;
+            border: 2px solid #e0e0e0;
+            border-radius: 5px;
+            font-size: 1em;
+            transition: border-color 0.3s;
+        }
+
+        .discount-input-group input:focus {
+            outline: none;
+            border-color: #667eea;
+        }
+
+        .discount-input-group .discount-symbol {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 10px 15px;
+            background: #667eea;
+            color: white;
+            border-radius: 5px;
+            font-weight: bold;
+            min-width: 40px;
+        }
+
+        .summary {
+            background: white;
+            padding: 25px;
+            border-radius: 8px;
+            border-left: 4px solid #667eea;
+        }
+
+        .summary h2 {
+            color: #667eea;
+            margin-bottom: 20px;
+            font-size: 1.3em;
+            border: none;
+            padding: 0;
+        }
+
+        #summary-items {
+            margin-bottom: 20px;
+            max-height: 300px;
+            overflow-y: auto;
+        }
+
+        .summary-item {
+            display: flex;
+            justify-content: space-between;
+            padding: 12px;
+            background: #f8f9fa;
+            margin-bottom: 8px;
+            border-radius: 5px;
+            border-left: 3px solid #667eea;
+        }
+
+        .summary-item .service-name {
+            margin: 0;
+            flex: 1;
+        }
+
+        .summary-item .service-price {
+            margin: 0;
+        }
+
+        .empty-state {
+            text-align: center;
+            color: #999;
+            padding: 20px;
+            font-style: italic;
+        }
+
+        .totals {
+            border-top: 2px solid #e0e0e0;
+            padding-top: 15px;
+            margin-top: 15px;
+        }
+
+        .total-row {
+            display: flex;
+            justify-content: space-between;
+            margin-bottom: 10px;
+            font-size: 1.1em;
+        }
+
+        .total-row.subtotal {
+            color: #666;
+        }
+
+        .total-row.discount {
+            color: #e74c3c;
+            font-weight: 600;
+        }
+
+        .total-row.final {
+            color: #667eea;
+            font-weight: bold;
+            font-size: 1.4em;
+            border-top: 2px solid #e0e0e0;
+            padding-top: 10px;
+            margin-top: 10px;
+        }
+
+        .buttons {
+            display: flex;
+            gap: 10px;
+            margin-top: 20px;
+        }
+
+        button {
+            flex: 1;
+            padding: 12px;
+            border: none;
+            border-radius: 8px;
+            font-size: 1em;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+
+        .btn-reset {
+            background: #e0e0e0;
+            color: #333;
+        }
+
+        .btn-reset:hover {
+            background: #d0d0d0;
+        }
+
+        .btn-copy {
+            background: #667eea;
+            color: white;
+        }
+
+        .btn-copy:hover {
+            background: #764ba2;
+            box-shadow: 0 5px 15px rgba(102, 126, 234, 0.4);
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>💅 Nails by Geri</h1>
+        <p class="subtitle">Professional Nail Pricing Calculator</p>
+
+        <div class="content">
+            <!-- Services Section -->
+            <div class="section">
+                <h2>Services</h2>
+                
+                <div class="service-item">
+                    <input type="checkbox" name="service" value="acrylic-full" data-price="40.00">
+                    <div class="service-content">
+                        <span class="service-name">Acrylic Full Set</span>
+                        <span class="service-price">$40.00</span>
+                    </div>
+                </div>
+
+                <div class="service-item">
+                    <input type="checkbox" name="service" value="acrylic-fill" data-price="25.00">
+                    <div class="service-content">
+                        <span class="service-name">Acrylic Fill</span>
+                        <span class="service-price">$25.00</span>
+                    </div>
+                </div>
+
+                <div class="service-item">
+                    <input type="checkbox" name="service" value="gel-manicure" data-price="35.00">
+                    <div class="service-content">
+                        <span class="service-name">Gel Manicure</span>
+                        <span class="service-price">$35.00</span>
+                    </div>
+                </div>
+
+                <div class="service-item">
+                    <input type="checkbox" name="service" value="gel-pedicure" data-price="45.00">
+                    <div class="service-content">
+                        <span class="service-name">Gel Pedicure</span>
+                        <span class="service-price">$45.00</span>
+                    </div>
+                </div>
+
+                <div class="service-item">
+                    <input type="checkbox" name="service" value="nail-art" data-price="15.00">
+                    <div class="service-content">
+                        <span class="service-name">Nail Art</span>
+                        <span class="service-price">$15.00</span>
+                    </div>
+                </div>
+
+                <div class="service-item">
+                    <input type="checkbox" name="service" value="extensions" data-price="50.00">
+                    <div class="service-content">
+                        <span class="service-name">Extensions</span>
+                        <span class="service-price">$50.00</span>
+                    </div>
+                </div>
+
+                <!-- Discount Section -->
+                <div class="discount-section">
+                    <h3 style="color: #667eea; margin-bottom: 15px;">Apply Discount</h3>
+                    
+                    <div class="discount-type">
+                        <label>
+                            <input type="radio" name="discount-type" value="percent" checked>
+                            Percentage Discount (%)
+                        </label>
+                        <div class="discount-input-group">
+                            <input type="number" id="discount-amount" placeholder="Enter discount amount" min="0" step="0.01">
+                            <div class="discount-symbol" id="discount-symbol">%</div>
+                        </div>
+                    </div>
+
+                    <div class="discount-type">
+                        <label>
+                            <input type="radio" name="discount-type" value="fixed">
+                            Fixed Discount ($)
+                        </label>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Summary Section -->
+            <div>
+                <div class="summary">
+                    <h2>Order Summary</h2>
+                    <div id="summary-items">
+                        <p class="empty-state">No services selected</p>
+                    </div>
+                    <div class="totals">
+                        <div class="total-row subtotal">
+                            <span>Subtotal:</span>
+                            <span id="subtotal">$0.00</span>
+                        </div>
+                        <div class="total-row discount">
+                            <span>Discount:</span>
+                            <span id="discount-amount-display">-$0.00</span>
+                        </div>
+                        <div class="total-row final">
+                            <span>Total:</span>
+                            <span id="total">$0.00</span>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="buttons">
+                    <button class="btn-reset" onclick="resetCalculator()">Reset</button>
+                    <button class="btn-copy" onclick="copyToClipboard()">Copy Total</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script src="script.js"></script>
+    <script>
+        // Copy total to clipboard
+        function copyToClipboard() {
+            const total = document.getElementById('total').textContent;
+            navigator.clipboard.writeText(total).then(() => {
+                alert('Total copied: ' + total);
+            });
+        }
+    </script>
+</body>
+</html>
